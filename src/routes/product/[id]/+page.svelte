@@ -8,10 +8,10 @@
     let loading = true;
     let isWishlisted = false;
 
-    const buyerId = 'demo-buyer-123'; // Replace later with authenticated user ID
+    const buyerId = 'demo-buyer-123'; // Replace with auth later
     const productId = Number($page.params.id);
 
-    // ✅ Load product and check wishlist status
+    // ✅ Load product details & wishlist status
     onMount(async () => {
         await loadProduct();
         await checkIfWishlisted();
@@ -24,26 +24,26 @@
             .eq('id', productId)
             .single();
 
-        if (!error && data) product = data;
+        if (!error && data) {
+            product = data;
+        } else {
+            console.error('❌ Error loading product:', error?.message);
+        }
         loading = false;
     }
 
     async function checkIfWishlisted() {
-        const { data, error } = await supabase
+        const { data } = await supabase
             .from('wishlist')
             .select('*')
             .eq('user_id', buyerId)
             .eq('product_id', productId);
-
-        if (!error && data.length > 0) {
-            isWishlisted = true;
-        }
+        isWishlisted = data?.length > 0;
     }
 
     async function toggleWishlist() {
         if (isWishlisted) {
-            await supabase
-                .from('wishlist')
+            await supabase.from('wishlist')
                 .delete()
                 .eq('user_id', buyerId)
                 .eq('product_id', productId);
@@ -54,6 +54,45 @@
                 product_id: productId
             });
             isWishlisted = true;
+        }
+    }
+
+    async function purchaseProduct() {
+        if (!buyerPhone.trim()) {
+            alert('⚠️ Please enter your phone number.');
+            return;
+        }
+
+        // ✅ Mark product as sold
+        const { error: updateError } = await supabase
+            .from('listings')
+            .update({ is_sold: true })
+            .eq('id', product.id);
+
+        if (updateError) {
+            console.error('❌ Failed to mark sold:', updateError.message);
+            alert('❌ Failed to purchase.');
+            return;
+        }
+
+        // ✅ Send notification to seller
+        const { error: notifyError } = await supabase
+            .from('notifications')
+            .insert([{
+                type: 'purchase',
+                message: `${product.title} has been sold!`,
+                buyer_phone: buyerPhone,
+                product_id: product.id,
+                seller_id: product.seller_id,
+                created_at: new Date()
+            }]);
+
+        if (notifyError) {
+            console.error('❌ Notify failed:', notifyError.message);
+            alert('❌ Failed to notify seller.');
+        } else {
+            alert('✅ Purchase successful! Seller notified.');
+            buyerPhone = '';
         }
     }
 </script>
@@ -67,11 +106,7 @@
             on:click={toggleWishlist}
             class="absolute top-4 left-4 text-3xl focus:outline-none"
             title="Add to Wishlist">
-            {#if isWishlisted}
-                ❤️
-            {:else}
-                🤍
-            {/if}
+            {#if isWishlisted} ❤️ {:else} 🤍 {/if}
         </button>
 
         <!-- Product Info -->
@@ -80,16 +115,12 @@
         <p class="text-green-600 font-bold mb-2">৳ {product.price}</p>
         <p class="italic text-gray-500 mb-4">{product.category}</p>
 
-        <!-- Phone Number Input -->
+        <!-- Phone Input -->
         <label class="block mb-2 font-semibold">📞 Enter Your Phone Number:</label>
-        <input
-            type="text"
-            bind:value={buyerPhone}
-            placeholder="Your Phone Number"
-            class="border p-2 mb-3 w-full rounded"
-        />
+        <input type="text" bind:value={buyerPhone} placeholder="Your Phone Number" class="border p-2 mb-3 w-full rounded" />
 
-        <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded w-full">
+        <!-- Buy Button -->
+        <button on:click={purchaseProduct} class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded w-full">
             Buy Now
         </button>
     </div>
