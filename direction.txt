@@ -1,0 +1,136 @@
+universe/
+└── src/
+    ├── lib/
+    │   ├── components/
+    │   │   ├── marketplace/
+    │   │   │   ├── common/
+    │   │   │   │   ├── MarketplaceHeader.svelte
+    │   │   │   │   ├── SearchFilter.svelte
+    │   │   │   │   └── EmptyState.svelte
+    │   │   │   ├── listings/
+    │   │   │   │   ├── ListingCard.svelte
+    │   │   │   │   └── ListingForm.svelte
+    │   │   │   ├── wishlist/
+    │   │   │   │   └── WishlistItemCard.svelte
+    │   │   │   ├── jobs/
+    │   │   │   │   ├── JobCard.svelte
+    │   │   │   │   └── JobForm.svelte
+    │   │   │   └── notifications/
+    │   │   │       ├── NotificationItem.svelte
+    │   │   │       └── NotificationBell.svelte
+    │   │   └── ui/
+    │   │       ├── button/
+    │   │       │   ├── Button.svelte
+    │   │       │   └── IconButton.svelte
+    │   │       ├── card/
+    │   │       │   ├── Card.svelte
+    │   │       │   ├── CardHeader.svelte
+    │   │       │   └── CardContent.svelte
+    │   │       ├── input/
+    │   │       │   ├── Input.svelte
+    │   │       │   ├── Textarea.svelte
+    │   │       │   └── Select.svelte
+    │   │       ├── label/
+    │   │       │   └── Label.svelte
+    │   │       ├── dropdown-menu/
+    │   │       │   ├── Dropdown.svelte
+    │   │       │   └── DropdownItem.svelte
+    │   │       ├── modal/
+    │   │       │   └── ConfirmDialog.svelte
+    │   │       ├── badge/
+    │   │       │   └── Badge.svelte
+    │   │       ├── tooltip/
+    │   │       │   └── Tooltip.svelte
+    │   │       ├── pagination/
+    │   │       │   └── Pagination.svelte
+    │   │       ├── skeleton/
+    │   │       │   └── Skeleton.svelte
+    │   │       └── empty-state/
+    │   │           └── EmptyState.svelte
+    │   │
+    │   ├── controllers/
+    │   │   ├── listingController.ts
+    │   │   ├── buyerController.ts
+    │   │   ├── wishlistController.ts
+    │   │   ├── jobController.ts
+    │   │   └── notificationController.ts
+    │   │
+    │   ├── services/
+    │   │   ├── listingService.ts
+    │   │   ├── buyerService.ts
+    │   │   ├── wishlistService.ts
+    │   │   ├── jobService.ts
+    │   │   └── notificationService.ts
+    │   │
+    │   ├── repositories/
+    │   │   ├── listingRepository.ts
+    │   │   ├── wishlistRepository.ts
+    │   │   ├── jobRepository.ts
+    │   │   └── notificationRepository.ts
+    │   │
+    │   ├── models/
+    │   │   ├── listingModel.ts
+    │   │   ├── wishlistModel.ts
+    │   │   ├── jobModel.ts
+    │   │   └── notificationModel.ts
+    │   │
+    │   ├── stores/
+    │   │   ├── marketplace.store.ts
+    │   │   ├── buyer.store.ts
+    │   │   └── seller.store.ts
+    │   │
+    │   ├── utils/
+    │   │   ├── validation.ts
+    │   │   ├── upload.ts
+    │   │   └── money.ts
+    │   │
+    │   └── server/
+    │       └── supabaseClient.ts
+    │
+    └── routes/
+        └── marketplace/
+            ├── +page.svelte
+            └── +page.server.ts
+
+            ├── buyer/
+            │   ├── +page.svelte
+            │   ├── browse/
+            │   │   ├── +page.svelte
+            │   │   └── +page.server.ts
+            │   ├── wishlist/
+            │   │   ├── +page.svelte
+            │   │   └── +page.server.ts
+            │   ├── volunteer-jobs/
+            │   │   ├── +page.svelte
+            │   │   └── +page.server.ts
+            │   └── listing/
+            │       └── [id]/
+            │           ├── +page.svelte
+            │           └── +page.server.ts        # action: BUY (creates notification)
+
+            └── seller/
+                ├── +page.svelte                   # shows <NotificationBell />
+                ├── create/
+                │   ├── +page.svelte
+                │   └── +page.server.ts            # create listing
+                ├── listing/
+                │   └── [id]/
+                │       ├── edit/
+                │       │   ├── +page.svelte
+                │       │   └── +page.server.ts    # update listing
+                │       └── delete/
+                │           └── +server.ts         # DELETE endpoint
+                ├── jobs/
+                │   ├── +page.svelte               # my jobs
+                │   ├── create/
+                │   │   ├── +page.svelte
+                │   │   └── +page.server.ts        # create job
+                │   └── [id]/
+                │       ├── edit/
+                │       │   ├── +page.svelte
+                │       │   └── +page.server.ts    # update job
+                │       └── delete/
+                │           └── +server.ts         # delete job
+                └── notifications/
+                    ├── +page.svelte               # list BUY/APPLY entries
+                    └── +page.server.ts            # load + (optional) actions: markRead/all
